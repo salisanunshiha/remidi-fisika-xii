@@ -17,7 +17,15 @@
       --current: #0284c7;
       --danger: #dc2626;
     }
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    input, select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
     body {
       margin: 0;
       font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -59,8 +67,8 @@
       border: 1px solid #e2e8f0;
     }
     .login-card {
-      max-width: 480px;
-      margin: 48px auto;
+      max-width: 500px;
+      margin: 40px auto;
     }
     .form-group { margin-bottom: 16px; }
     label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
@@ -76,7 +84,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 18px;
+      padding: 11px 18px;
       border: none;
       border-radius: 8px;
       font-size: 15px;
@@ -175,13 +183,13 @@
       margin: 14px 0 18px;
     }
     .num-btn {
-      padding: 8px 0;
+      padding: 9px 0;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: #fff;
       font-weight: 600;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 14px;
     }
     .num-btn.answered {
       background: var(--answered);
@@ -216,30 +224,109 @@
     table.mini-tbl th { background: #e2e8f0; }
     .status-pill {
       display: inline-block;
-      padding: 4px 14px;
+      padding: 5px 16px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 14px;
       margin-bottom: 12px;
     }
     .status-tuntas { background: #dcfce7; color: #166534; }
     .status-remidi { background: #fee2e2; color: #991b1b; }
+
+    /* OVERLAY PERINGATAN FULLSCREEN & KUNCI MERAH ANTI-CHEAT */
+    .security-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(127, 29, 29, 0.97);
+      color: #fff;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .security-box {
+      max-width: 540px;
+      background: #991b1b;
+      border: 3px solid #fca5a5;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    .rules-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #991b1b;
+      margin-bottom: 16px;
+    }
+    .rules-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
   </style>
 </head>
 <body>
 
 <header>
   <h1>Remidi Fisika Kelas XII</h1>
-  <div id="header-info" class="timer-box hidden">Sisa Waktu: <span id="timer">90:00</span></div>
+  <div id="header-info" class="timer-box hidden">Sisa Waktu: <span id="timer">45:00</span></div>
 </header>
+
+<!-- OVERLAY PERINGATAN KELUAR FULLSCREEN -->
+<div id="fullscreen-lock-overlay" class="security-overlay hidden">
+  <div class="security-box">
+    <h2 style="margin-top:0;font-size:24px;">⚠️ PERINGATAN KERAS: MODE LAYAR PENUH TERPUTUS!</h2>
+    <p style="font-size:15px;line-height:1.6;">
+      Anda menekan tombol <strong>ESC</strong> atau keluar dari mode layar penuh (Fullscreen).<br>
+      Ujian dikunci sementara dan tidak dapat dilanjutkan sebelum Anda kembali ke layar penuh.
+    </p>
+    <button class="btn" style="background:#fff;color:#991b1b;font-weight:800;margin-top:10px;" onclick="kembaliKeFullscreen()">
+      Kembali ke Layar Penuh Sekarang
+    </button>
+  </div>
+</div>
+
+<!-- OVERLAY PELANGGARAN PINDAH TAB / BUKA APLIKASI LAIN (AUTO-SUBMIT) -->
+<div id="cheat-lock-overlay" class="security-overlay hidden">
+  <div class="security-box">
+    <h2 style="margin-top:0;font-size:25px;">🚨 PELANGGARAN TERDETEKSI! UJIAN DIHENTIKAN!</h2>
+    <p id="cheat-reason-text" style="font-size:16px;font-weight:600;margin-bottom:12px;">
+      Anda terdeteksi meninggalkan halaman ujian / membuka aplikasi lain (Kalkulator / Tab Baru / Alt+Tab).
+    </p>
+    <p style="font-size:14px;color:#fecaca;margin-bottom:16px;">
+      Sistem otomatis mengirimkan jawaban terakhir Anda (Auto-Submit) dan menghitung nilai akhir saat ini.
+    </p>
+    <div id="cheat-score-box" style="background:rgba(0,0,0,0.32);padding:16px;border-radius:10px;font-size:15px;margin-bottom:16px;">
+      Sedang mengoreksi & menyimpan nilai ke server...
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn" style="background:#fff;color:#991b1b;font-weight:700;" onclick="matikanSirine()">
+        Matikan Suara Sirine
+      </button>
+      <button id="btn-cheat-retry" class="btn hidden" style="background:#0f766e;color:#fff;font-weight:700;" onclick="location.reload()">
+        Gunakan Sisa Kesempatan
+      </button>
+    </div>
+  </div>
+</div>
 
 <div class="container" id="app-root">
   <!-- HALAMAN LOGIN SISWA -->
   <div id="login-view" class="card login-card">
     <h2 style="margin-top:0;color:var(--primary);">Identitas Peserta Remidi</h2>
-    <p style="font-size:14px;color:var(--muted);margin-bottom:18px;">
-      Setiap siswa memiliki maksimal <strong>3 kali kesempatan</strong> mengerjakan Remidi Fisika Kelas XII. Nilai akhir akan langsung ditampilkan setelah jawaban dikirim.
-    </p>
+    <div class="rules-box">
+      <strong>Ketentuan & Keamanan Remidi Fisika Kelas XII:</strong>
+      <ul>
+        <li>Jumlah soal: <strong>15 soal acak</strong> dengan Ketuntasan Minimal (KKTP) <strong>80</strong>.</li>
+        <li>Maksimal pengerjaan <strong>3 kali percobaan</strong>, nilai akhir langsung muncul setelah selesai.</li>
+        <li>Wajib mode <strong>Layar Penuh (Fullscreen)</strong>. Dilarang pindah tab, tekan <strong>Alt+Tab</strong>, atau buka <strong>Kalkulator</strong> (Alarm sirine berbunyi & ujian otomatis terkumpul).</li>
+      </ul>
+    </div>
     <div class="form-group">
       <label for="inp-nama">Nama Lengkap Siswa</label>
       <input type="text" id="inp-nama" placeholder="Masukkan nama lengkap sesuai presensi" required />
@@ -264,7 +351,7 @@
       <input type="number" id="inp-absen" min="1" max="45" placeholder="Contoh: 12" required />
     </div>
     <button id="btn-start" class="btn btn-primary btn-full" onclick="mulaiUjian()">
-      Cek Kesempatan & Mulai Remidi
+      Masuk Layar Penuh & Mulai Remidi (15 Soal)
     </button>
     <p id="login-status" style="font-size:13px;color:var(--danger);margin-top:12px;text-align:center;"></p>
   </div>
@@ -273,7 +360,7 @@
   <div id="exam-view" class="exam-grid hidden">
     <div class="card">
       <div class="q-header">
-        <span class="q-badge" id="q-number-label">Soal No. 1 dari 50</span>
+        <span class="q-badge" id="q-number-label">Soal No. 1 dari 15</span>
         <span style="font-size:13px;color:var(--muted);" id="student-badge"></span>
       </div>
       <div class="q-text" id="q-text"></div>
@@ -288,7 +375,7 @@
     <div class="card">
       <div style="font-weight:700;margin-bottom:8px;">Navigasi Nomor Soal</div>
       <div class="legend">
-        <span><i class="dot" style="background:var(--answered);"></i> Sudah Dijawab (<span id="count-answered">0</span>/50)</span>
+        <span><i class="dot" style="background:var(--answered);"></i> Terjawab (<span id="count-answered">0</span>/15)</span>
         <span><i class="dot" style="background:#fff;border:1px solid var(--border);"></i> Belum</span>
       </div>
       <div class="num-grid" id="num-grid"></div>
@@ -304,13 +391,17 @@
 
 <script>
 // =========================================================================
-// 1. KONFIGURASI GOOGLE APPS SCRIPT WEB APP URL
+// 1. KONFIGURASI GOOGLE APPS SCRIPT WEB APP URL & PARAMETER UJIAN
 // =========================================================================
 const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxVgynLIy5che3wkwSWtbVM6okIa5xQOheOQHE3KkzvdItuwBU1JSffD_1xljijUbwH/exec";
-const EXAM_DURATION_SECONDS = 90 * 60; // 90 menit
+const TOTAL_EXAM_QUESTIONS = 15;     // Hanya 15 soal acak yang ditampilkan
+const EXAM_DURATION_SECONDS = 45 * 60; // 45 menit untuk 15 soal
+const MAX_ATTEMPTS = 3;
+const KKTP_SCORE = 80;
+const LOCAL_LOCK_PREFIX = "REMIDI_FISIKA_XII_LOCK_";
 
 // =========================================================================
-// 2. ILUSTRASI SVG & TABEL UNTUK SOAL BERGAMBAR (SUDAH DIKOREKSI)
+// 2. ILUSTRASI SVG & TABEL UNTUK SOAL BERGAMBAR
 // =========================================================================
 const MEDIA = {
   rangkaian_3_4: `
@@ -637,7 +728,7 @@ const MEDIA = {
 // =========================================================================
 // 3. BANK 50 SOAL REMIDI FISIKA KELAS XII (TANPA KUNCI DI CLIENT)
 // =========================================================================
-const QUESTIONS = [
+const QUESTION_BANK = [
   { no: 1, text: "Tiga buah kapasitor masing-masing kapasitansinya 3 μF, 6 μF, dan 9 μF dihubungkan secara seri. Gabungan tersebut dihubungkan dengan tegangan 220 V. Tegangan antara ujung-ujung kapasitor 3 μF adalah ....", opts: ["60 V", "120 V", "170 V", "260 V", "320 V"] },
   { no: 2, text: "Sebuah magnet batang digerakkan menjauhi kumparan yang terdiri atas 600 lilitan. Fluks magnetik yang memotong berkurang dari 9×10⁻⁵ Wb menjadi 4×10⁻⁵ Wb dalam selang waktu 0,015 sekon. Besar ggl induksi yang terjadi antara kedua ujung kumparan adalah .... Volt", opts: ["2", "3", "4", "5", "6"] },
   { no: 3, text: "Pada rangkaian listrik di bawah ini, besar hambatan penggantinya adalah ....", media: MEDIA.rangkaian_3_4, opts: ["1,00 ohm", "1,25 ohm", "1,50 ohm", "2,00 ohm", "2,50 ohm"] },
@@ -691,15 +782,163 @@ const QUESTIONS = [
 ];
 
 // =========================================================================
-// 4. STATE APLIKASI & LOGIKA UJIAN
+// 4. STATE APLIKASI, PENGACAKAN 15 SOAL, & ANTI-CHEAT ENGINE
 // =========================================================================
 let student = { nama: "", kelas: "", absen: "" };
-let answers = new Array(QUESTIONS.length).fill(null);
+let examQuestions = []; // Berisi 15 soal acak dari QUESTION_BANK
+let answers = [];
 let currentIndex = 0;
 let remainingSeconds = EXAM_DURATION_SECONDS;
 let timerInterval = null;
+let examActive = false;
 let isSubmitted = false;
+let audioCtx = null;
+let sirenInterval = null;
 
+function pilihSoalAcak(bank, jumlah) {
+  const copy = [...bank];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, jumlah);
+}
+
+function getLocalLockKey(nama, kelas, absen) {
+  const norm = `${kelas}_${absen}_${nama}`.toLowerCase().trim().replace(/\s+/g, "_");
+  return LOCAL_LOCK_PREFIX + norm;
+}
+
+function getLocalAttemptData(nama, kelas, absen) {
+  try {
+    const raw = localStorage.getItem(getLocalLockKey(nama, kelas, absen));
+    return raw ? JSON.parse(raw) : { attempts: 0, passed: false, scores: [] };
+  } catch (e) {
+    return { attempts: 0, passed: false, scores: [] };
+  }
+}
+
+function saveLocalAttemptData(nama, kelas, absen, data) {
+  try {
+    localStorage.setItem(getLocalLockKey(nama, kelas, absen), JSON.stringify(data));
+  } catch (e) {}
+}
+
+// --- ALARM SIRINE FREKUENSI TINGGI (WEB AUDIO API) ---
+function bunyikanSirine() {
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    if (sirenInterval) return;
+
+    const mainkanNada = () => {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      const now = audioCtx.currentTime;
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.linearRampToValueAtTime(1760, now + 0.35);
+      osc.frequency.linearRampToValueAtTime(880, now + 0.7);
+
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.72);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.75);
+    };
+
+    mainkanNada();
+    sirenInterval = setInterval(mainkanNada, 780);
+  } catch (e) {}
+}
+
+function matikanSirine() {
+  if (sirenInterval) {
+    clearInterval(sirenInterval);
+    sirenInterval = null;
+  }
+  if (audioCtx) {
+    audioCtx.close().catch(() => {});
+    audioCtx = null;
+  }
+}
+
+// --- BLOKIR KLIK KANAN & PINTASAN KEYBOARD ---
+document.addEventListener("contextmenu", (e) => {
+  if (examActive) e.preventDefault();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (!examActive) return;
+  const key = e.key.toLowerCase();
+  const ctrlOrMeta = e.ctrlKey || e.metaKey;
+
+  if (
+    e.key === "F12" ||
+    (ctrlOrMeta && ["c", "v", "x", "p", "u", "s", "a"].includes(key)) ||
+    (ctrlOrMeta && e.shiftKey && ["i", "j", "c"].includes(key)) ||
+    e.altKey
+  ) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+});
+
+// --- DETEKSI KELUAR FULLSCREEN ---
+document.addEventListener("fullscreenchange", () => {
+  if (!examActive || isSubmitted) return;
+  if (!document.fullscreenElement) {
+    document.getElementById("fullscreen-lock-overlay").classList.remove("hidden");
+  } else {
+    document.getElementById("fullscreen-lock-overlay").classList.add("hidden");
+  }
+});
+
+async function kembaliKeFullscreen() {
+  try {
+    await document.documentElement.requestFullscreen();
+    document.getElementById("fullscreen-lock-overlay").classList.add("hidden");
+  } catch (err) {
+    alert("Gagal masuk mode layar penuh. Silakan tekan F11 pada keyboard Anda.");
+  }
+}
+
+// --- DETEKSI PINDAH TAB / MINIMIZE / BUKA KALKULATOR (visibilitychange & blur) ---
+function picuPelanggaranCheat(alasan) {
+  if (!examActive || isSubmitted) return;
+  examActive = false;
+
+  document.getElementById("fullscreen-lock-overlay").classList.add("hidden");
+  document.getElementById("cheat-reason-text").textContent = alasan;
+  document.getElementById("cheat-lock-overlay").classList.remove("hidden");
+  bunyikanSirine();
+
+  // Auto-submit jawaban saat ini ke server & tampilkan nilai
+  kirimJawaban(true);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && examActive && !isSubmitted) {
+    picuPelanggaranCheat("Pelanggaran: Anda terdeteksi pindah tab / meminimalkan jendela browser!");
+  }
+});
+
+window.addEventListener("blur", () => {
+  if (examActive && !isSubmitted) {
+    picuPelanggaranCheat("Pelanggaran: Anda terdeteksi mengklik di luar browser / membuka aplikasi lain (Kalkulator / Alt+Tab)!");
+  }
+});
+
+// =========================================================================
+// 5. ALUR MULAI UJIAN, NAVIGASI, & SUBMIT KE SERVER
+// =========================================================================
 async function mulaiUjian() {
   const nama = document.getElementById("inp-nama").value.trim();
   const kelas = document.getElementById("inp-kelas").value.trim();
@@ -712,6 +951,19 @@ async function mulaiUjian() {
     return;
   }
 
+  // 1. Cek Pemblokiran Nama Duplikat & Batas 3 Percobaan di Perangkat (localStorage Lock)
+  const localData = getLocalAttemptData(nama, kelas, absen);
+  if (localData.passed) {
+    statusEl.style.color = "#166534";
+    statusEl.innerHTML = `✅ <strong>${nama} (${kelas})</strong> sudah dinyatakan <strong>TUNTAS</strong> (KKTP ${KKTP}) pada perangkat ini.<br>Riwayat nilai: <strong>${localData.scores.join(", ")}</strong>`;
+    return;
+  }
+  if (localData.attempts >= MAX_ATTEMPTS) {
+    statusEl.style.color = "#dc2626";
+    statusEl.innerHTML = `⛔ <strong>AKSES DIBLOKIR:</strong> Identitas <strong>${nama} (${kelas} - Absen ${absen})</strong> sudah mencapai batas maksimal <strong>3 kali percobaan</strong> pada perangkat ini.<br>Riwayat nilai: <strong>${localData.scores.join(", ")}</strong>`;
+    return;
+  }
+
   if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("TEMPEL_URL")) {
     statusEl.textContent = "URL Web App Google Script belum diisi di dalam index.html.";
     return;
@@ -719,9 +971,28 @@ async function mulaiUjian() {
 
   student = { nama, kelas, absen };
   statusEl.style.color = "#0f766e";
-  statusEl.textContent = "Memeriksa sisa kesempatan mengerjakan di server...";
+  statusEl.textContent = "Memeriksa sisa kesempatan di server & mengaktifkan layar penuh...";
   btnStart.disabled = true;
 
+  // Inisialisasi Web Audio saat interaksi klik
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") await audioCtx.resume();
+  } catch (e) {}
+
+  // 2. Wajib Fullscreen sebelum ujian dimulai
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch (err) {
+    statusEl.style.color = "#dc2626";
+    statusEl.textContent = "Ujian tidak dapat dimulai karena browser menolak mode Layar Penuh (Fullscreen). Izinkan fullscreen lalu coba lagi.";
+    btnStart.disabled = false;
+    return;
+  }
+
+  // 3. Cek Riwayat Percobaan di Google Spreadsheet
   try {
     const res = await fetch(GAS_WEB_APP_URL, {
       method: "POST",
@@ -730,18 +1001,34 @@ async function mulaiUjian() {
     const data = await res.json();
 
     if (!data.allowed) {
-      statusEl.style.color = "#dc2626";
-      statusEl.innerHTML = `Maaf <strong>${nama}</strong>, Anda sudah menghabiskan <strong>3 kali kesempatan</strong> mengerjakan.<br>Riwayat nilai Anda: <strong>${(data.historyScores || []).join(", ")}</strong>`;
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      saveLocalAttemptData(nama, kelas, absen, {
+        attempts: data.attemptsUsed || MAX_ATTEMPTS,
+        passed: Boolean(data.alreadyPassed),
+        scores: data.historyScores || []
+      });
+
+      if (data.alreadyPassed) {
+        statusEl.style.color = "#166534";
+        statusEl.innerHTML = `✅ Selamat <strong>${nama}</strong>, Anda sudah mencapai nilai <strong>TUNTAS (≥ ${KKTP})</strong>!<br>Riwayat nilai Anda: <strong>${(data.historyScores || []).join(", ")}</strong>`;
+      } else {
+        statusEl.style.color = "#dc2626";
+        statusEl.innerHTML = `⛔ Maaf <strong>${nama}</strong>, Anda sudah menghabiskan <strong>3 kali kesempatan</strong> mengerjakan.<br>Riwayat nilai Anda: <strong>${(data.historyScores || []).join(", ")}</strong>`;
+      }
       btnStart.disabled = false;
       return;
     }
-    alert(`Selamat mengerjakan, ${nama}!\nIni adalah percobaan ke-${data.attemptsUsed + 1} dari 3 kesempatan.`);
   } catch (err) {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     statusEl.style.color = "#dc2626";
     statusEl.textContent = "Gagal terhubung ke Google Spreadsheet. Pastikan akses Web App disetel ke 'Anyone' (Siapa saja).";
     btnStart.disabled = false;
     return;
   }
+
+  // Pilih 15 soal acak dari 50 soal bank
+  examQuestions = pilihSoalAcak(QUESTION_BANK, TOTAL_EXAM_QUESTIONS);
+  answers = new Array(examQuestions.length).fill(null);
 
   document.getElementById("login-view").classList.add("hidden");
   document.getElementById("exam-view").classList.remove("hidden");
@@ -751,6 +1038,10 @@ async function mulaiUjian() {
   renderNomorNavigasi();
   renderSoal(0);
   mulaiTimer();
+
+  setTimeout(() => {
+    examActive = true;
+  }, 500);
 }
 
 function mulaiTimer() {
@@ -760,8 +1051,7 @@ function mulaiTimer() {
       clearInterval(timerInterval);
       remainingSeconds = 0;
       updateTimerDisplay();
-      alert("Waktu ujian telah habis! Jawaban Anda akan dikirim otomatis.");
-      kirimJawaban();
+      kirimJawaban(false);
       return;
     }
     updateTimerDisplay();
@@ -780,13 +1070,13 @@ function renderNomorNavigasi() {
   grid.innerHTML = "";
   let answeredCount = 0;
 
-  QUESTIONS.forEach((q, idx) => {
+  examQuestions.forEach((_, idx) => {
     if (answers[idx] !== null) answeredCount++;
     const btn = document.createElement("button");
     btn.className = "num-btn" +
       (answers[idx] !== null ? " answered" : "") +
       (idx === currentIndex ? " active" : "");
-    btn.textContent = q.no;
+    btn.textContent = idx + 1; // Nomor urut tampil 1..15
     btn.onclick = () => gantiSoal(idx);
     grid.appendChild(btn);
   });
@@ -796,8 +1086,8 @@ function renderNomorNavigasi() {
 
 function renderSoal(idx) {
   currentIndex = idx;
-  const q = QUESTIONS[idx];
-  document.getElementById("q-number-label").textContent = `Soal No. ${q.no} dari ${QUESTIONS.length}`;
+  const q = examQuestions[idx];
+  document.getElementById("q-number-label").textContent = `Soal No. ${idx + 1} dari ${examQuestions.length}`;
   document.getElementById("q-text").textContent = q.text;
 
   const mediaBox = document.getElementById("q-media");
@@ -823,7 +1113,7 @@ function renderSoal(idx) {
   });
 
   document.getElementById("btn-prev").disabled = idx === 0;
-  document.getElementById("btn-next").disabled = idx === QUESTIONS.length - 1;
+  document.getElementById("btn-next").disabled = idx === examQuestions.length - 1;
   renderNomorNavigasi();
 }
 
@@ -833,7 +1123,7 @@ function pilihJawaban(idx, letter) {
 }
 
 function gantiSoal(newIdx) {
-  if (newIdx >= 0 && newIdx < QUESTIONS.length) {
+  if (newIdx >= 0 && newIdx < examQuestions.length) {
     renderSoal(newIdx);
   }
 }
@@ -841,24 +1131,27 @@ function gantiSoal(newIdx) {
 function konfirmasiKirim() {
   const belum = answers.filter(a => a === null).length;
   const pesan = belum > 0
-    ? `Masih ada ${belum} soal yang belum dijawab.\nApakah Anda yakin ingin mengakhiri ujian dan mengirim jawaban?`
-    : "Semua 50 soal sudah terjawab.\nApakah Anda yakin ingin mengirim jawaban sekarang?";
+    ? `Masih ada ${belum} dari 15 soal yang belum dijawab.\nApakah Anda yakin ingin mengakhiri ujian dan mengirim jawaban?`
+    : "Semua 15 soal sudah terjawab.\nApakah Anda yakin ingin mengirim jawaban sekarang?";
   if (confirm(pesan)) {
-    kirimJawaban();
+    kirimJawaban(false);
   }
 }
 
-async function kirimJawaban() {
+async function kirimJawaban(isAutoCheatSubmit = false) {
   if (isSubmitted) return;
   isSubmitted = true;
+  examActive = false;
   clearInterval(timerInterval);
 
   const btnSubmit = document.getElementById("btn-submit");
   btnSubmit.disabled = true;
   btnSubmit.textContent = "Mengirim & Mengoreksi di Server...";
 
+  // Kirim daftar 15 nomor soal asli (questionIds) & jawaban siswa ke Kode.gs
+  const questionIds = examQuestions.map(q => q.no);
   const answersMap = {};
-  QUESTIONS.forEach((q, idx) => {
+  examQuestions.forEach((q, idx) => {
     answersMap[q.no] = answers[idx] || "-";
   });
 
@@ -870,16 +1163,45 @@ async function kirimJawaban() {
         nama: student.nama,
         kelas: student.kelas,
         absen: student.absen,
-        answers: answersMap
+        questionIds: questionIds,
+        answers: answersMap,
+        isAutoCheat: isAutoCheatSubmit
       })
     });
     const result = await res.json();
 
     if (result.status !== "success") {
-      alert(result.message || "Gagal menyimpan nilai ke Spreadsheet.");
-      btnSubmit.disabled = false;
-      isSubmitted = false;
+      if (isAutoCheatSubmit) {
+        document.getElementById("cheat-score-box").textContent = result.message || "Gagal mencatat nilai.";
+      } else {
+        alert(result.message || "Gagal menyimpan nilai ke Spreadsheet.");
+      }
       return;
+    }
+
+    // Perbarui catatan percobaan lokal di browser (localStorage)
+    saveLocalAttemptData(student.nama, student.kelas, student.absen, {
+      attempts: result.attemptNumber,
+      passed: result.nilai >= KKTP_SCORE,
+      scores: result.historyScores || [result.nilai]
+    });
+
+    if (isAutoCheatSubmit) {
+      document.getElementById("cheat-score-box").innerHTML = `
+        Nilai Akhir Tercatat: <strong style="font-size:28px;">${result.nilai}</strong> (${result.statusKKTP} — KKTP ${KKTP_SCORE})<br>
+        Benar: <strong>${result.benar}</strong> dari ${result.totalSoal} soal | Salah/Kosong: <strong>${result.salah}</strong><br>
+        <span style="font-size:13px;color:#fde68a;">Percobaan ke-${result.attemptNumber} dari ${MAX_ATTEMPTS} • Sisa kesempatan: ${result.attemptsRemaining} kali</span>
+      `;
+      if (result.canRetry) {
+        const retryBtn = document.getElementById("btn-cheat-retry");
+        retryBtn.textContent = `Ulangi Ujian (Sisa ${result.attemptsRemaining} Kesempatan)`;
+        retryBtn.classList.remove("hidden");
+      }
+      return;
+    }
+
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
     }
 
     const statusBadgeClass = result.statusKKTP === "TUNTAS" ? "status-tuntas" : "status-remidi";
@@ -891,21 +1213,21 @@ async function kirimJawaban() {
     resultView.innerHTML = `
       <h2 style="margin:0 0 4px;color:var(--primary);">Hasil Remidi Fisika Kelas XII</h2>
       <p style="margin:0 0 12px;color:var(--muted);">${student.nama} • ${student.kelas} (Absen ${student.absen})</p>
-      <span class="status-pill ${statusBadgeClass}">${result.statusKKTP} (KKTP 75)</span>
+      <span class="status-pill ${statusBadgeClass}">${result.statusKKTP} (KKTP ${KKTP_SCORE})</span>
       <div style="font-size:64px;font-weight:800;color:var(--primary);margin:10px 0;">
         ${result.nilai}
       </div>
       <p style="font-size:16px;margin:0 0 16px;">
-        Jawaban Benar: <strong>${result.benar}</strong> &nbsp;|&nbsp; Salah/Kosong: <strong>${result.salah}</strong>
+        Jawaban Benar: <strong>${result.benar}</strong> dari ${result.totalSoal} soal &nbsp;|&nbsp; Salah/Kosong: <strong>${result.salah}</strong>
       </p>
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;font-size:14px;color:#334155;margin-bottom:18px;">
-        Percobaan ke-<strong>${result.attemptNumber}</strong> dari <strong>3</strong> kesempatan.<br>
+        Percobaan ke-<strong>${result.attemptNumber}</strong> dari <strong>${MAX_ATTEMPTS}</strong> kesempatan.<br>
         Sisa kesempatan mengerjakan: <strong>${result.attemptsRemaining} kali</strong>.<br>
         <span style="font-size:13px;color:var(--muted);">Riwayat nilai tercatat: ${result.historyScores.join(" • ")}</span>
       </div>
-      ${result.attemptsRemaining > 0
+      ${result.canRetry
         ? `<button class="btn btn-primary btn-full" onclick="location.reload()">Kerjakan Ulang (Sisa ${result.attemptsRemaining} Kesempatan)</button>`
-        : `<button class="btn btn-outline btn-full" disabled>Kesempatan Mengerjakan Telah Habis</button>`
+        : `<button class="btn btn-outline btn-full" disabled>${result.nilai >= KKTP_SCORE ? "Anda Sudah Tuntas (Nilai ≥ 80)" : "Kesempatan Mengerjakan (3x) Telah Habis"}</button>`
       }
     `;
   } catch (err) {
